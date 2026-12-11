@@ -308,7 +308,9 @@
         return '<span class="pt-addon-price">' + (a.price ? "+" + rangeText(a.price) : UI ? missing("+$ —") : "Ask us") + "</span>";
       };
       var rec = act.filter(function (a) { return a.recommended; }).map(function (a) {
-        return '<article class="pt-insight"><h3>' + esc(a.name) + '</h3>' +
+        var ph = a.photo ? '<img class="pt-insight-img" src="' + esc(a.photo) + '" alt="' + esc(a.photo_alt || a.name) + '" loading="lazy" decoding="async">'
+          : (UI && "photo" in a ? '<div class="pt-insight-img pt-insight-img--none">' + missing("Photo coming") + "</div>" : "");
+        return '<article class="pt-insight">' + ph + '<h3>' + esc(a.name) + '</h3>' +
           (a.problem ? '<p class="pt-insight-k">The problem</p><p>' + esc(a.problem) + "</p>" : "") +
           '<p class="pt-insight-k">What it does</p><p>' + esc(a.fix || a.why) + "</p>" +
           '<label class="pt-insight-add"><input type="checkbox" value="' + a.id + '"' + (unit.addons[a.id] ? " checked" : "") + '><span>Add to my system</span>' + price(a) + "</label></article>";
