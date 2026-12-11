@@ -242,3 +242,12 @@ body.pt-has-bar{padding-bottom:4.5rem}
 .pt-video-card strong{display:block}.pt-video-card small{display:block;color:var(--color-text-muted);font-size:var(--text-xs)}
 .pt-video-play{flex:0 0 2.6rem;height:2.6rem;border-radius:50%;background:var(--navy);position:relative}
 .pt-video-play:after{content:"";position:absolute;left:1.05rem;top:.8rem;border-left:.75rem solid #fff;border-top:.5rem solid transparent;border-bottom:.5rem solid transparent}
+
+/* 2026-12-11 c: focus mode + "Want us to call you?" bounce */
+.pt-focus .pt-app-wrap{padding-top:1rem}
+.pt-unfocus{display:block;margin:1rem auto 0;font-size:var(--text-sm)}
+@keyframes ptBounce{0%{transform:scale(1)}30%{transform:scale(1.05)}55%{transform:scale(.985)}75%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes ptAskColor{0%,100%{color:inherit}25%,65%{color:var(--color-action)}}
+.pt-ask.pt-bounce{animation:ptBounce .9s cubic-bezier(.3,1.4,.5,1) 1;transform-origin:center}
+.pt-ask.pt-bounce h3,.pt-ask.pt-bounce .pt-sub{animation:ptAskColor 1.4s ease 1}
+@media (prefers-reduced-motion:reduce){.pt-ask.pt-bounce,.pt-ask.pt-bounce h3,.pt-ask.pt-bounce .pt-sub{animation:none}}

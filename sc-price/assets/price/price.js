@@ -470,6 +470,7 @@
       });
     },
     estimate: function () {
+      bounceAsk();
       $("pt-add-ac").addEventListener("click", function () {
         if ($("pt-stage").classList.contains("is-out")) return;
         ga("price_tool_add_ac", { n: st.units.length + 1 });
@@ -696,11 +697,54 @@
     ul.innerHTML = (S.included || []).map(function (i) { return "<li>" + esc(i.text) + (UI && i.confirm ? " " + missing("Javier to OK") : "") + "</li>"; }).join("");
   }
 
+  // ---------- focus mode (Armando 2026-12-11) ----------
+  // Once someone taps "See my price", starts the tool, or scrolls down to it, the rest of the page hides and only the tool
+  // shows (site header + footer stay). A small link under the tool brings the page back.
+  var focused = false;
+  function focusMode(why) {
+    if (focused) return; focused = true;
+    var main = $("main"), app = $("pt-app"); if (!main || !app) return;
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains("pt-app-wrap")) { c.hidden = true; c.setAttribute("data-pt-hidden", ""); } });
+    document.body.classList.add("pt-focus");
+    var wrap = app.parentNode, back = document.createElement("button");
+    back.type = "button"; back.className = "pt-link pt-unfocus"; back.textContent = "See how we price, reviews and questions";
+    back.addEventListener("click", function () {
+      document.querySelectorAll("[data-pt-hidden]").forEach(function (c) { c.hidden = false; c.removeAttribute("data-pt-hidden"); });
+      document.body.classList.remove("pt-focus"); back.remove();
+    });
+    wrap.appendChild(back);
+    app.scrollIntoView({ behavior: "auto", block: "start" });
+    ga("price_tool_focus", { via: why });
+  }
+  function watchFocus() {
+    var go = $("pt-go");
+    if (go) go.addEventListener("click", function (e) { e.preventDefault(); focusMode("button"); });
+    var app = $("pt-app"); if (!app) return;
+    app.addEventListener("change", function () { focusMode("answer"); }, true);
+    var onScroll = function () {
+      if (focused) { window.removeEventListener("scroll", onScroll); return; }
+      var hh = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h"), 10) || 70;
+      if (app.getBoundingClientRect().top <= hh + 24) focusMode("scroll");
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+  // ---------- "Want us to call you?" bounce (Armando 2026-12-11) ----------
+  // The first time the box scrolls into view on the estimate, it pops out a little and its words flash orange, then settle.
+  function bounceAsk() {
+    var box = document.querySelector("#pt-stage .pt-ask"); if (!box || REDUCED) return;
+    var play = function () { box.classList.remove("pt-bounce"); void box.offsetWidth; box.classList.add("pt-bounce"); };
+    if (!("IntersectionObserver" in window)) { setTimeout(play, 600); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.6) { io.disconnect(); setTimeout(play, 250); } });
+    }, { threshold: [0.6] });
+    io.observe(box);
+  }
+
   fetch("/sc-price/assets/pricing.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (data) {
     S = data;
     var qf = (location.search.match(/[?&]flow=(\w+)/) || [])[1];
     setFlow(PREVIEW && qf ? qf : S.flow);
-    previewBanner(); flowSwitch(); renderFaqIncluded(); go("size", { instant: true, back: true, noScroll: true });
+    previewBanner(); flowSwitch(); renderFaqIncluded(); watchFocus(); go("size", { instant: true, back: true, noScroll: true });
   }).catch(function () {
     var e = $("pt-stage"); if (e) e.insertAdjacentHTML("beforeend", '<p class="pt-err">The price tool didn\'t load. Please call or text us at (786) 822-6861.</p>');
   });
