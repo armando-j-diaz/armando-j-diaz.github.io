@@ -256,4 +256,4 @@ body.pt-has-bar{padding-bottom:4.5rem}
 /* 2026-12-11 e: add-on photos */
 .pt-insight-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0 0 .85rem;background:#e8eef4}
 .pt-insight-img--none{display:flex;align-items:center;justify-content:center}
-@media (min-width:700px){.pt-insight:has(.pt-insight-img){display:grid;grid-template-columns:minmax(0,15rem) 1fr;column-gap:1.1rem}.pt-insight:has(.pt-insight-img)>*{grid-column:2}.pt-insight-img{grid-column:1;grid-row:1 / span 8;margin:0;align-self:start}}
+@media (min-width:700px){.pt-insight:has(.pt-insight-img){display:grid;grid-template-columns:minmax(0,15rem) 1fr;column-gap:1.1rem}.pt-insight:has(.pt-insight-img)>*{grid-column:2}.pt-insight:has(.pt-insight-img)>.pt-insight-img{grid-column:1;grid-row:1 / span 8;margin:0;align-self:start}}
