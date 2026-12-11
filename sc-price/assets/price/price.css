@@ -251,3 +251,4 @@ body.pt-has-bar{padding-bottom:4.5rem}
 .pt-ask.pt-bounce{animation:ptBounce .9s cubic-bezier(.3,1.4,.5,1) 1;transform-origin:center}
 .pt-ask.pt-bounce h3,.pt-ask.pt-bounce .pt-sub{animation:ptAskColor 1.4s ease 1}
 @media (prefers-reduced-motion:reduce){.pt-ask.pt-bounce,.pt-ask.pt-bounce h3,.pt-ask.pt-bounce .pt-sub{animation:none}}
+.pt-consent-note{font-size:var(--text-sm);color:var(--color-text-muted);margin:.4rem 0 1rem}

@@ -598,7 +598,9 @@
       (call ? '<label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label><label>Best time to call<select name="best_time"><option>Anytime</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>'
             : '<label class="full">Email<input name="email" type="email" autocomplete="email" required></label>') +
       '<label class="full">Anything we should know? (optional)<textarea name="notes" rows="2"></textarea></label></div>' +
-      '<label class="pt-consent"><input type="checkbox" name="consent_contact" required><span>I agree to be contacted about my estimate. Calls may be recorded or handled by AI-assisted systems for quality and scheduling. See our <a href="https://sunnycoastac.com/legal/">Terms &amp; Privacy</a>.</span></label>' +
+      // 2026-12-11 (Armando): the checkbox is only for the call form. The email form gets no phone number, so no checkbox.
+      (call ? '<label class="pt-consent"><input type="checkbox" name="consent_contact" required><span>I agree to be contacted about my estimate. Calls may be recorded or handled by AI-assisted systems for quality and scheduling. See our <a href="https://sunnycoastac.com/legal/">Terms &amp; Privacy</a>.</span></label>'
+            : '<p class="pt-consent-note">We only use your email to send this estimate. See our <a href="https://sunnycoastac.com/legal/">Terms &amp; Privacy</a>.</p>') +
       '<div class="pt-hp" aria-hidden="true"><label>Company website<input name="company_website" tabindex="-1" autocomplete="off"></label></div>' +
       '<button class="btn btn-primary pt-send" type="submit">' + (call ? "Call me" : emailLabel) + "</button>" +
       '<p class="pt-status" role="status" hidden></p>' +
@@ -639,11 +641,11 @@
       var v = function (n) { var el = f.elements[n]; return el ? (el.value || "").trim() : ""; };
       var need = kind === "call" ? ["first_name", "last_name", "phone"] : ["first_name", "last_name", "email"];
       if (need.some(function (n) { return !v(n); })) return say(out, "Please fill in your name and " + (kind === "call" ? "phone number." : "email."), true);
-      if (!f.elements.consent_contact.checked) return say(out, "Please check the box to agree to be contacted.", true);
+      if (f.elements.consent_contact && !f.elements.consent_contact.checked) return say(out, "Please check the box to agree to be contacted.", true);
       var payload = {
         phone: v("phone"), first_name: v("first_name"), last_name: v("last_name"), email: v("email"),
         project_info: summaryText() + (v("best_time") ? " | Best time: " + v("best_time") : "") + (v("notes") ? " | Notes: " + v("notes") : ""),
-        service_type: "new_unit", consent_sms: false, consent_contact: true,
+        service_type: "new_unit", consent_sms: false, consent_contact: !!f.elements.consent_contact,   // email-only leads: false (no calls)
         source: "sunnycoastac.com/price", flow: FLOW, intent: kind === "call" ? "price_tool_call" : "price_tool_email",
         company_website: v("company_website"), form_loaded_at: String(loadedAt)
       };
