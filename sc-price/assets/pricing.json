@@ -251,7 +251,7 @@
    "fix": "A second pan catches the overflow, and the safety switch shuts the AC off before water reaches your home. You'd call us about a warm house, not a wet ceiling.",
    "photo": null,
    "photo_alt": "Drawing: a second drain pan under the indoor unit catches water and a safety switch turns the AC off",
-   "_photo_note": "Armando 12/11: use a drawing that shows how it works (not a fake job photo). Save it as price/addons/drain-safety.webp and set photo to /assets/price/addons/drain-safety.webp"
+   "_photo_note": "Armando 12/11: use a drawing that shows how it works (not a fake job photo). Save it as price/addons/drain-safety.webp and set photo to \"drain-safety.webp\""
   },
   {
    "id": "surge",
@@ -279,7 +279,7 @@
    "active": true,
    "problem": "Miami heat and humidity keep the coil inside your AC cold and wet all day. That's just what mold likes, and it can cause a musty smell when the AC turns on.",
    "fix": "A UV light shines on the coil and helps stop mold and germs from growing there. The coil stays cleaner, the air smells fresher, and your system doesn't have to work as hard.",
-   "photo": "/assets/price/addons/uv-light.webp",
+   "photo": "uv-light.webp",
    "photo_alt": "A UV light glowing between the coils inside an AC unit, from one of our team\u2019s jobs"
   },
   {
