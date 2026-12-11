@@ -23,6 +23,7 @@
     comfort: { trane: "trane-comfort.webp", carrier: "carrier.webp", goodman: "goodman-comfort.webp" },
     premium: { trane: "trane.webp", carrier: "carrier-premium.webp", goodman: "goodman-premium.webp?v=gsxc16" }
   };
+  var HCP_BOOK = "https://book.housecallpro.com/book/Sunny-Coast-AC/7ded0123547b443a8700ed0e6487db37?v2=true";   // "book online" = Housecall Pro (site rule 12/6)
   var TOUCH = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
   // FLOW = the order of the screens (set "flow" in pricing.json; ?flow= overrides it in preview only)
   //   "after": prices on the 3 cards first, then upgrades, then the estimate (the original)
@@ -330,9 +331,8 @@
       var pf = S.proof || {};
       return '<div class="pt-screen pt-notice"><h2 class="pt-h">Before you see your price</h2>' +
         '<p class="pt-sub"><strong>This is an online estimate.</strong></p><ul class="pt-notice-list">' +
-        (pf.installs ? "<li>It's based on the " + esc(pf.installs) + " new AC systems our team installed in " + esc(pf.area) + " this past year.</li>" : "<li>It's based on new AC systems our team installed this past year.</li>") +
-        "<li>Every home is different. Things we can't see online, like your ducts or wiring, can change the price.</li>" +
-        "<li>For your real price, we come out and look at your home. It's a free estimate, with no obligation.</li></ul>" +
+        "<li><strong>Every home is different.</strong> Things we can't see online, like your ducts or wiring, can change the price.</li>" +
+        '<li>For a real price, book a <strong>free estimate</strong>: <a href="' + S.phone_href + '">call us</a> or <a href="' + HCP_BOOK + '" target="_blank" rel="noopener">book online</a>.</li></ul>' +
         nav("Back", "Got it, show my estimate", "pt-next", false) + "</div>";
     },
     estimate: function () {
