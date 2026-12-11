@@ -73,29 +73,39 @@
   {
    "id": "split",
    "label": "One unit inside and one outside (split system)",
-   "priced": true
+   "priced": true,
+   "short": "Split system",
+   "desc": "One unit inside and one outside"
   },
   {
    "id": "package",
    "label": "One outdoor unit only (package unit)",
-   "priced": true
+   "priced": true,
+   "short": "Package unit",
+   "desc": "One outdoor unit only"
   },
   {
    "id": "water",
    "label": "One indoor unit only (water source)",
-   "priced": true
+   "priced": true,
+   "short": "Water source unit",
+   "desc": "One indoor unit only"
   },
   {
    "id": "ductless",
    "label": "Ductless wall units",
    "priced": false,
-   "note": "Ductless prices depend on how many rooms you want cooled. Tell us a little about your home and we'll send you prices."
+   "note": "Ductless prices depend on how many rooms you want cooled. Tell us a little about your home and we'll send you prices.",
+   "short": "Ductless wall units",
+   "desc": "Mini splits on the wall"
   },
   {
    "id": "unsure",
    "label": "Not sure",
    "priced": true,
-   "use": "split"
+   "use": "split",
+   "short": "Not sure",
+   "desc": "We'll figure it out with you"
   }
  ],
  "tiers": [
@@ -296,5 +306,13 @@
  ],
  "_included_note": "confirm: true = Javier still needs to OK this line. The preview banner lists them.",
  "_addons_note": "recommended: true = shown first as a big 'what we'd add' card with its problem + fix text. Nothing is ever pre-checked.",
- "_budget_note": "Budget question (Armando 2026-12-11): 5 ranges built automatically from the tier prices for each home (2 fit Standard, 2 fit Comfort, 1 fits Premium). Nothing to fill in here."
+ "_budget_note": "Budget question (Armando 2026-12-11): 5 ranges built automatically from the tier prices for each home (2 fit Standard, 2 fit Comfort, 1 fits Premium). Nothing to fill in here.",
+ "_systems_note": "short = the big name on the button, desc = the small line under it (Armando 12/11). label = the long name used in the lead summary.",
+ "estimate_video": {
+  "on": false,
+  "url": "",
+  "title": "Getting other quotes?",
+  "sub": "Watch: how to pick an AC company when the prices are close (3 min)",
+  "_note": "Armando 12/11: short video shown under the estimate, below 'Want us to call you?'. It can point to the after-booking video later. Set on + url once it's recorded."
+ }
 }

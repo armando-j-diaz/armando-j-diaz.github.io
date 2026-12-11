@@ -231,7 +231,14 @@ body.pt-has-bar{padding-bottom:4.5rem}
 .pt-h3{font-family:var(--font-display);color:var(--navy);font-size:var(--text-lg);margin:0 0 .25rem}
 
 /* 2026-12-11 budget question */
-.pt-tag--fit{left:auto;right:1rem;background:#1e7a3c}
+.pt-tag--fit{background:#1e7a3c}
 .pt-tier.is-fit{border-color:#1e7a3c}
 .pt-tier.is-fit.is-chosen{border-color:var(--color-action)}
 .pt-fit-line{margin:.2rem 0 .9rem;color:var(--navy)}
+
+/* 2026-12-11 b: short system names with a smaller, lighter description; estimate video card */
+.pt-tile small{opacity:.85}
+.pt-video-card{display:flex;gap:.8rem;align-items:center;border:1px solid #d5e0ea;border-radius:12px;padding:.8rem .9rem;margin:1rem 0;background:#f6f9fc;color:var(--navy);text-decoration:none}
+.pt-video-card strong{display:block}.pt-video-card small{display:block;color:var(--color-text-muted);font-size:var(--text-xs)}
+.pt-video-play{flex:0 0 2.6rem;height:2.6rem;border-radius:50%;background:var(--navy);position:relative}
+.pt-video-play:after{content:"";position:absolute;left:1.05rem;top:.8rem;border-left:.75rem solid #fff;border-top:.5rem solid transparent;border-bottom:.5rem solid transparent}

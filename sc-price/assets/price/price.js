@@ -141,7 +141,10 @@
     return bands;
   }
   function budgetBand(u) { var b = budgetBands(u); return b ? b.filter(function (x) { return x.id === u.budget; })[0] : null; }
-  function budgetTier(u) { var x = budgetBand(u); return x ? x.tier : null; }
+  var BAND_TIER = { b1: "standard", b2: "standard", b3: "comfort", b4: "comfort", b5: "premium" };   // same split as the ranges
+  function budgetTier(u) { var x = budgetBand(u); return x ? x.tier : (u.budget && BAND_TIER[u.budget]) || null; }
+  // "Our team's pick": the tier that fits their budget; with no budget answer, the default pick from pricing.json (Armando 12/11)
+  function pickFor(t) { var bt = budgetTier(unit); return bt ? t.id === bt : !!t.pick; }
   function showBudget() { return !!budgetBands(unit) || PREVIEW; }   // live site: only once Javier's prices are in (preview + review copy show placeholders)
   function afterSystem() { return showBudget() ? "budget" : (UPGRADES_FIRST ? "addons" : "prices"); }
   function afterBudget() { return UPGRADES_FIRST ? "addons" : "prices"; }
@@ -244,7 +247,7 @@
     },
     system: function () {
       return '<div class="pt-screen"><h2 class="pt-h">What kind of system do you have now?</h2>' +
-        tiles("system", S.systems, true, function (x) { return esc(x.label); }, unit.system) + nav("Back", "Continue", "pt-next", !unit.system) + "</div>";
+        tiles("system", S.systems, true, function (x) { return esc(x.short || x.label) + (x.desc ? "<small>" + esc(x.desc) + "</small>" : ""); }, unit.system) + nav("Back", "Continue", "pt-next", !unit.system) + "</div>";
     },
     budget: function () {
       var bands = budgetBands(unit), t = tons(unit);
@@ -345,6 +348,7 @@
         '<button type="button" class="btn btn-outline" id="pt-add-ac">+ Add another AC</button></div>' +
         '<div class="pt-ask"><h3>Want us to call you about these options?</h3><p class="pt-sub">No pressure. We answer your questions and set up your free estimate if you want one.</p>' +
         '<div class="pt-ask-btns"><button type="button" class="btn btn-primary" id="pt-yes">Yes, call me</button><button type="button" class="btn btn-outline" id="pt-no">No thanks</button></div></div>' +
+        estimateVideo() +
         '<p class="pt-note">This is an estimate. We confirm your final price when we come out for your free estimate, before any work starts. If something at your home changes the price, we explain why and give you the new price in writing first.</p>' +
         (S.proof ? '<p class="pt-proof-est">Based on ' + esc(S.proof.installs) + ' new AC systems our team installed in ' + esc(S.proof.area) + ' this past year.</p>' : "") + "</div></div>";
     },
@@ -523,6 +527,14 @@
         return "<li><span>" + esc(r[0]) + "</span><span>" + (r[1] || (UI ? missing() : "At your visit")) + "</span></li>";
       }).join("") + "</ul></section>";
   }
+  function estimateVideo() {
+    // 2026-12-11 (Armando): a short "how to pick an AC company when quotes are close" video under the estimate.
+    // Off until it's recorded: set estimate_video.on + url in pricing.json. Below the call question so it never competes with it.
+    var v = S.estimate_video || {};
+    if (!v.on || !v.url) return UI ? '<div class="pt-video-card">' + missing("Video card (off until the video is recorded)") + "</div>" : "";
+    return '<a class="pt-video-card" href="' + esc(v.url) + '" data-ga="price_tool_video"><span class="pt-video-play" aria-hidden="true"></span><span><strong>' +
+      esc(v.title || "Getting other quotes?") + "</strong><small>" + esc(v.sub || "") + "</small></span></a>";
+  }
   function brandStrip() {
     return '<div class="pt-brands"><div class="pt-brand-photos" id="pt-brand-photos">' +
       BRANDS.map(function (b, i) { return '<img src="/sc-price/assets/price/brands/' + b + '.jpg" alt="A ' + b.charAt(0).toUpperCase() + b.slice(1) + ' unit from one of our team\'s jobs" class="b-' + b + (i === 0 ? " on" : "") + '">'; }).join("") +
@@ -567,14 +579,14 @@
     if (FLOW === "before") r = add(r, addonRange(unit));
     var price = r ? rangeText(r) : (UI ? missing("$ — to $ —") : "Price at your free estimate");
     var label = FLOW === "after" ? "Customize " : "Pick ";
-    var fit = budgetTier(unit) === t.id;
-    return '<article class="pt-tier' + (t.pick ? " is-pick" : "") + (fit ? " is-fit" : "") + (t.id === unit.tier ? " is-chosen" : "") + '">' + (t.pick ? '<span class="pt-tag">Our team\'s pick</span>' : "") +
-      (fit ? '<span class="pt-tag pt-tag--fit">Fits your budget</span>' : "") +
+    var pick = pickFor(t), fit = pick && !!budgetTier(unit);
+    return '<article class="pt-tier' + (pick ? " is-pick" : "") + (fit ? " is-fit" : "") + (t.id === unit.tier ? " is-chosen" : "") + '">' +
+      (pick ? '<span class="pt-tag' + (fit ? " pt-tag--fit" : "") + '">' + (fit ? "Our team\'s pick for your budget" : "Our team\'s pick") + "</span>" : "") +
       (PRICE_ON_ESTIMATE ? productPhotos(t.id) : "") +
       "<h3>" + esc(t.name) + '</h3><p class="pt-speed">' + esc(t.speed) + '</p><p class="pt-hook">' + esc(t.hook) + '</p><p class="pt-body">' + esc(t.body) + "</p>" +
       (PRICE_ON_ESTIMATE ? "" : '<p class="pt-price">' + price + "</p>" + monthlyLine(r)) +
       '<ul class="pt-feat">' + feats.filter(Boolean).map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" +
-      '<button type="button" class="btn ' + (t.pick ? "btn-primary" : "btn-outline") + ' pt-choose" data-tier="' + t.id + '">' + label + esc(t.name) + ' <span aria-hidden="true">&rarr;</span></button></article>';
+      '<button type="button" class="btn ' + (pick ? "btn-primary" : "btn-outline") + ' pt-choose" data-tier="' + t.id + '">' + label + esc(t.name) + ' <span aria-hidden="true">&rarr;</span></button></article>';
   }
   function leadForm(kind, noTitle) {
     var call = kind === "call";
