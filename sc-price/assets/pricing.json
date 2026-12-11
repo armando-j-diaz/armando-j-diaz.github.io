@@ -249,9 +249,18 @@
    "active": true,
    "problem": "Miami humidity means your AC pulls gallons of water out of the air every day. If the drain line clogs, that water can overflow into your ceiling or closet.",
    "fix": "A second pan catches the overflow, and the safety switch shuts the AC off before water reaches your home. You'd call us about a warm house, not a wet ceiling.",
-   "photo": null,
-   "photo_alt": "Drawing: a second drain pan under the indoor unit catches water and a safety switch turns the AC off",
-   "_photo_note": "Armando 12/11: use a drawing that shows how it works (not a fake job photo). Save it as price/addons/drain-safety.webp and set photo to \"drain-safety.webp\""
+   "photos": [
+    {
+     "src": "drain-bad.webp",
+     "tag": "Without",
+     "alt": "Drawing: without a second pan, water drips from the AC through the attic floor and the ceiling below"
+    },
+    {
+     "src": "drain-good.webp",
+     "tag": "With",
+     "alt": "Drawing: with a second pan under the AC, the water is caught and the ceiling stays dry"
+    }
+   ]
   },
   {
    "id": "surge",
@@ -279,8 +288,18 @@
    "active": true,
    "problem": "Miami heat and humidity keep the coil inside your AC cold and wet all day. That's just what mold likes, and it can cause a musty smell when the AC turns on.",
    "fix": "A UV light shines on the coil and helps stop mold and germs from growing there. The coil stays cleaner, the air smells fresher, and your system doesn't have to work as hard.",
-   "photo": "uv-light.webp",
-   "photo_alt": "A UV light glowing between the coils inside an AC unit, from one of our team\u2019s jobs"
+   "photos": [
+    {
+     "src": "uv-bad.webp",
+     "tag": "Without",
+     "alt": "Drawing: without a UV light, mold grows on the wet coil and germs blow into the air ducts"
+    },
+    {
+     "src": "uv-good.webp",
+     "tag": "With",
+     "alt": "Drawing: with a UV light shining on the coil, the coil stays clean and the air stays fresh"
+    }
+   ]
   },
   {
    "id": "hard_start",

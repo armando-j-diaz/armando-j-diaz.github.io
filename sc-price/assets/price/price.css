@@ -257,3 +257,12 @@ body.pt-has-bar{padding-bottom:4.5rem}
 .pt-insight-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0 0 .85rem;background:#e8eef4}
 .pt-insight-img--none{display:flex;align-items:center;justify-content:center}
 @media (min-width:700px){.pt-insight:has(.pt-insight-img){display:grid;grid-template-columns:minmax(0,15rem) 1fr;column-gap:1.1rem}.pt-insight:has(.pt-insight-img)>*{grid-column:2}.pt-insight:has(.pt-insight-img)>.pt-insight-img{grid-column:1;grid-row:1 / span 8;margin:0;align-self:start}}
+
+/* 2026-12-11 f: without/with drawings on add-on cards */
+.pt-insight-pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:0 0 .9rem}
+.pt-insight-pair figure{margin:0;background:#fff;border:1px solid #d5e0ea;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pt-insight-pair img{display:block;width:100%;height:auto;max-height:20rem;flex:1;object-fit:contain}
+.pt-insight-pair figcaption{font-size:var(--text-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:.35rem 0}
+.pt-pair-bad figcaption{background:#fdecea;color:#b3261e}
+.pt-pair-good figcaption{background:#e7f6ec;color:#1e7a3c}
+@media (min-width:700px){.pt-insight-pair{max-width:34rem}}
