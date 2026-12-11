@@ -226,26 +226,21 @@
       var serviceType = form.querySelector('[name="service_type"]:checked');
       if (!serviceType) {
         ev.preventDefault();
-        showStatus(status, "Please choose new unit or repair to continue.", true);
+        showStatus(status, (document.documentElement.lang || "").indexOf("es") === 0 ? "Elija unidad nueva o reparación para continuar." : "Please choose new unit or repair to continue.", true);
         serviceChoices[0].focus();
         return;
       }
 
-      var consent = form.querySelector('[name="consent_contact"]');
-      if (!consent || !consent.checked) {
-        ev.preventDefault();
-        showStatus(status, "Please check the contact agreement box to continue.", true);
-        return;
-      }
 
       var phone = (form.phone.value || "").trim();
-      var first = (form.first_name.value || "").trim();
-      var last = (form.last_name.value || "").trim();
+      var ES = (document.documentElement.lang || "").indexOf("es") === 0;
+      var fullName = form.full_name ? (form.full_name.value || "").trim()
+        : ((form.first_name ? form.first_name.value : "") + " " + (form.last_name ? form.last_name.value : "")).trim();
       var email = (form.email && form.email.value ? form.email.value : "").trim();
       var projectInfo = (form.project_info && form.project_info.value ? form.project_info.value : "").trim();
-      if (!phone || !first || !last || !email) {
+      if (!phone || !fullName) {
         ev.preventDefault();
-        showStatus(status, "Phone, first name, last name, and email are required.", true);
+        showStatus(status, ES ? "Escriba su nombre y número de teléfono." : "Please add your name and phone number.", true);
         return;
       }
 
@@ -253,16 +248,16 @@
       var payload = Object.assign(
         {
           phone: phone,
-          first_name: first,
-          last_name: last,
+          full_name: fullName,
           email: email,
           project_info: (function () { var h = form.querySelector('[name="heard_about"]'); var v = h && h.value ? h.value : ""; return v ? "How they heard about us: " + v + (projectInfo ? "\n\n" + projectInfo.slice(0, 1900) : "") : projectInfo; })(),
           heard_about: (function () { var h = form.querySelector('[name="heard_about"]'); return h ? (h.value || "not_given") : undefined; })(),
           service_type: serviceType.value,
           consent_sms: !!(sms && sms.checked),
+          consent_line: !!form.querySelector('[name="consent_line"]'),
           consent_contact: true,
           source:
-            form.getAttribute("data-source") ||
+            (function () { var u = new URLSearchParams(window.location.search).get("utm_source"); var b = form.getAttribute("data-source") || ""; return b && u ? b + " (via " + u.slice(0, 40) + ")" : b; })() ||
             (window.location.pathname.indexOf("reviews") !== -1
               ? "sunnycoastac.com/reviews"
               : "sunnycoastac.com/book"),
@@ -300,8 +295,8 @@
         payload,
         form,
         status,
-        "Thank you. We received your request and will call to discuss the next step.",
-        "Something went wrong. Please call us so we can help with your request."
+        ES ? "Gracias. Recibimos su solicitud y le llamaremos para hablar del siguiente paso." : "Thank you. We received your request and will call to discuss the next step.",
+        ES ? "Algo salió mal. Llámenos y le ayudamos con su solicitud." : "Something went wrong. Please call us so we can help with your request."
       );
     });
   }
@@ -321,6 +316,10 @@
       })
         .then(function (res) {
           if (!res.ok) throw new Error("bad status");
+          var refLabel = (document.documentElement.lang || "").indexOf("es") === 0 ? "Su número de referencia:" : "Your reference number:";
+          res.clone().json().then(function (d) {
+            if (d && d.ref) showStatus(status, okMsg + " " + refLabel + " " + d.ref + ".", false);
+          }).catch(function () {});
           showStatus(status, okMsg, false);
           try { if (window.scLead) window.scLead(form, payload); } catch (e) {}
           if (form.id === "appointment-form" && window.SunnyCoastAds) {
@@ -717,15 +716,20 @@
       function render() {
         if (index > maxIndex()) index = maxIndex();
         track.style.transform = "translate3d(" + -index * stride() + "px, 0, 0)";
+        if (prevBtn) prevBtn.hidden = index <= 0;
+        if (nextBtn) nextBtn.hidden = index >= maxIndex();
       }
 
       function go(delta) {
-        var max = maxIndex();
-        index += delta;
-        if (index > max) index = 0;
-        if (index < 0) index = max;
+        index = Math.max(0, Math.min(maxIndex(), index + delta));
         render();
       }
+      var sx = null;
+      viewport.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      viewport.addEventListener("touchend", function (e) {
+        if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
+        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      }, { passive: true });
 
       if (prevBtn) prevBtn.addEventListener("click", function () { go(-1); });
       if (nextBtn) nextBtn.addEventListener("click", function () { go(1); });
@@ -989,12 +993,17 @@ document.addEventListener('input',function(e){var t=e.target;if(t&&t.classList&&
   function ga(name, params) {
     try { if (window.gtag) window.gtag("event", name, params || {}); } catch (e) {}
   }
+  // Meta Pixel (2026-11-25): same moments, Meta's standard event names. No contact details are sent.
+  function fb(name, params) {
+    try { if (window.fbq) window.fbq("track", name, params || {}); } catch (e) {}
+  }
   var path = location.pathname;
   // Taps on call / text links, with the page they happened on.
   document.addEventListener("click", function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"],a[href^="sms:"]') : null;
     if (!a) return;
     ga(a.getAttribute("href").indexOf("sms:") === 0 ? "click_to_text" : "click_to_call", { page_path: path });
+    fb("Contact", { content_name: a.getAttribute("href").indexOf("sms:") === 0 ? "text" : "call" });
   }, true);
   // A form lead went through (called from postJSON after the server said OK).
   window.scLead = function (form, payload) {
@@ -1003,10 +1012,13 @@ document.addEventListener('input',function(e){var t=e.target;if(t&&t.classList&&
     // "How did you hear about us?" (2026-11-17): only forms with that dropdown send it ("not_given" = left blank).
     if (payload && payload.heard_about) params.heard_about = String(payload.heard_about).slice(0, 40);
     ga("generate_lead", params);
+    fb("Lead", { content_name: params.lead_type, content_category: params.form_id });
   };
 })();
 /* sc-clarity */
 if(/(^|\.)sunnycoastac\.com$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zerhuksl3a");}
+/* sc-meta-pixel */
+if(/(^|\.)sunnycoastac\.com$/.test(location.hostname)){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1497920328925747');fbq('track','PageView');}
 
 /* sidebar-toc 2026-11-12 */
 (function(){var box=document.querySelector('.lb-toc');if(!box)return;var list=box.querySelector('.lb-toc-list');

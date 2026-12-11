@@ -7,7 +7,7 @@
   var unit = blankUnit();
 
   function blankUnit() {
-    return { size: null, tonsPick: null, system: null, tier: null, addons: {}, precise: {} };
+    return { size: null, tonsPick: null, system: null, budget: null, tier: null, addons: {}, precise: {} };
   }
   var loadedAt = Date.now();
   var PREVIEW = true; // review copy: always preview, never sends
@@ -16,8 +16,8 @@
   var CLEAN = true; // review copy looks like the live page (Armando 2026-11-17)
   var UI = PREVIEW && !CLEAN;   // show the preview-only helpers
   var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var BRANDS = ["goodman", "carrier", "trane", "rheem", "lennox"];
-  var PRODUCT_BRANDS = ["trane", "carrier", "goodman"];
+  var BRANDS = ["goodman", "carrier", "rheem", "lennox"];   // 2026-12-10: Trane off the "we install" list, for now
+  var PRODUCT_BRANDS = ["carrier", "goodman"];
   var PRODUCT_PHOTOS = {
     standard: { trane: "trane-standard.webp", carrier: "carrier-standard.webp", goodman: "goodman.webp" },
     comfort: { trane: "trane-comfort.webp", carrier: "carrier.webp", goodman: "goodman-comfort.webp" },
@@ -33,13 +33,13 @@
   var FLOW = "after";
   var UPGRADES_FIRST = false;
   var PRICE_ON_ESTIMATE = false;
-  var STEPS = ["size", "system", "prices", "addons", "estimate", "contact", "done"];
-  var STEP_LABEL = { size: "AC size", system: "Your system", prices: "Your prices", addons: "Upgrades", notice: "Before your price", estimate: "Your estimate", contact: "Contact", special: "Contact", done: "Done" };
+  var STEPS = ["size", "system", "budget", "prices", "addons", "estimate", "contact", "done"];
+  var STEP_LABEL = { size: "AC size", system: "Your system", budget: "Your budget", prices: "Your prices", addons: "Upgrades", notice: "Before your price", estimate: "Your estimate", contact: "Contact", special: "Contact", done: "Done" };
   function setFlow(f) {
     FLOW = FLOWS[f] ? f : "after";
     UPGRADES_FIRST = FLOW === "before" || FLOW === "combined";
     PRICE_ON_ESTIMATE = FLOW === "last" || FLOW === "combined";
-    STEPS = UPGRADES_FIRST ? ["size", "system", "addons", "prices", "notice", "estimate", "contact", "done"] : ["size", "system", "prices", "addons", "notice", "estimate", "contact", "done"];
+    STEPS = UPGRADES_FIRST ? ["size", "system", "budget", "addons", "prices", "notice", "estimate", "contact", "done"] : ["size", "system", "budget", "prices", "addons", "notice", "estimate", "contact", "done"];
     STEP_LABEL.prices = PRICE_ON_ESTIMATE ? "Pick a system" : "Your prices";
   }
   function joinAnd(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]; }
@@ -112,20 +112,55 @@
     return "";
   }
 
+  // ---------- budget (Armando 2026-12-11) ----------
+  // One question before "Pick a system". 5 ranges built from this home's tier prices: 2 fit Standard, 2 fit Comfort,
+  // 1 fits Premium. It only tags the tier that fits ("Fits your budget"); all three stay on screen.
+  // Monthly ranges show only once the lender's APR and term are in pricing.json "financing"; until then, "Financing available".
+  function r500(n) { return Math.round(n / 500) * 500; }
+  function monthlyAmt(low) {
+    var f = S.financing || {};
+    if (!f.available || !f.months || f.apr_percent == null || !low) return null;
+    var n = f.months, r = f.apr_percent / 1200;
+    return r ? low * r / (1 - Math.pow(1 + r, -n)) : low / n;
+  }
+  function budgetBands(u) {
+    var p = {}; var ok = ["standard", "comfort", "premium"].every(function (id) { var t = tierObj(id); p[id] = t && tierRange(t, u); return !!p[id]; });
+    if (!ok) return null;
+    var a = r500((p.standard[0] + p.standard[1]) / 2), b = r500(p.comfort[0]), c = r500((p.comfort[0] + p.comfort[1]) / 2), d = r500(p.premium[0]);
+    var bands = (a < b && b < c && c < d) ? [
+      { id: "b1", max: a, tier: "standard" }, { id: "b2", min: a, max: b, tier: "standard" },
+      { id: "b3", min: b, max: c, tier: "comfort" }, { id: "b4", min: c, max: d, tier: "comfort" }, { id: "b5", min: d, tier: "premium" }
+    ] : [   // prices too close together for 5 clean ranges: fall back to one range per tier
+      { id: "b1", max: r500(p.comfort[0]), tier: "standard" }, { id: "b3", min: r500(p.comfort[0]), max: r500(p.premium[0]), tier: "comfort" }, { id: "b5", min: r500(p.premium[0]), tier: "premium" }
+    ];
+    bands.forEach(function (x) {
+      x.label = x.min == null ? "Under " + money(x.max) : x.max == null ? money(x.min) + " or more" : money(x.min) + " to " + money(x.max);
+      var lo = monthlyAmt(x.min || x.max * 0.8), hi = x.max ? monthlyAmt(x.max) : null;
+      x.monthly = lo ? (hi ? "About " + money(lo) + " to " + money(hi) + "/month*" : "About " + money(lo) + "/month or more*") : "";
+    });
+    return bands;
+  }
+  function budgetBand(u) { var b = budgetBands(u); return b ? b.filter(function (x) { return x.id === u.budget; })[0] : null; }
+  function budgetTier(u) { var x = budgetBand(u); return x ? x.tier : null; }
+  function showBudget() { return !!budgetBands(unit) || PREVIEW; }   // live site: only once Javier's prices are in (preview + review copy show placeholders)
+  function afterSystem() { return showBudget() ? "budget" : (UPGRADES_FIRST ? "addons" : "prices"); }
+  function afterBudget() { return UPGRADES_FIRST ? "addons" : "prices"; }
+
   // ---------- screen engine ----------
   function progress(screen) {
     var bar = $("pt-progress"); if (!bar) return;
     if (screen === "intro") { bar.hidden = true; return; }
     bar.hidden = false;
     var key = screen === "precise" ? st.history[st.history.length - 1] : screen === "special" ? "contact" : screen;
-    var i = STEPS.indexOf(key); if (i < 0) return;
+    var steps = showBudget() ? STEPS : STEPS.filter(function (x) { return x !== "budget"; });
+    var i = steps.indexOf(key); if (i < 0) return;
     var count = preciseQuestions(!unit.system).length;
-    if (i > STEPS.indexOf("system")) i += count;
+    if (i > steps.indexOf("system")) i += count;
     if (screen === "precise" && key === "system") i += st.preciseStep + 1;
-    var pct = Math.round(((i + 1) / (STEPS.length + count)) * 100);
+    var pct = Math.round(((i + 1) / (steps.length + count)) * 100);
     $("pt-progress-fill").style.width = pct + "%";
     bar.setAttribute("aria-valuenow", String(pct));
-    var total = STEPS.indexOf("estimate") + count;   // question screens before the estimate
+    var total = steps.indexOf("estimate") + count;   // question screens before the estimate
     var label = screen === "precise" ? "Home details" : STEP_LABEL[screen] || "";
     var unitLabel = st.units.length && i + 1 <= total ? "AC " + (st.unitIndex + 1) + " · " : "";
     $("pt-progress-label").textContent = unitLabel + (i + 1 <= total ? "Step " + (i + 1) + " of " + total + " · " : "") + label;
@@ -211,6 +246,20 @@
       return '<div class="pt-screen"><h2 class="pt-h">What kind of system do you have now?</h2>' +
         tiles("system", S.systems, true, function (x) { return esc(x.label); }, unit.system) + nav("Back", "Continue", "pt-next", !unit.system) + "</div>";
     },
+    budget: function () {
+      var bands = budgetBands(unit), t = tons(unit);
+      var items = bands ? bands.map(function (x) { return { id: x.id, label: x.label, small: x.monthly }; })
+        : ["b1", "b2", "b3", "b4", "b5"].map(function (id, i) { return { id: id, label: "Range " + (i + 1) + " (from Javier\'s prices)", small: ["Fits Standard", "Fits Standard", "Fits Comfort", "Fits Comfort", "Fits Premium"][i] }; });
+      items.push({ id: "none", label: "Not sure yet", small: "Show me all three" });
+      var fin = S.financing && S.financing.available;
+      var anyMonthly = bands && bands.some(function (x) { return x.monthly; });
+      return '<div class="pt-screen"><h2 class="pt-h">What budget are you working with?</h2>' +
+        '<p class="pt-help">For a ' + t + '-ton system. Pick what feels right. We\'ll point you to the system that fits, and you\'ll still see all three.</p>' +
+        tiles("budget", items, true, function (x) { return esc(x.label) + (x.small ? "<small>" + esc(x.small) + "</small>" : ""); }, unit.budget) +
+        (anyMonthly ? '<p class="pt-help pt-foot">*Monthly payments are an estimate. They depend on approval by the lender.</p>'
+          : fin ? '<p class="pt-help">Financing is available. Ask us about monthly payments.</p>' : "") +
+        nav("Back", "Continue", "pt-next", !unit.budget) + "</div>";
+    },
     prices: function () {
       var t = tons(unit), sz = "For a " + t + "-ton system" + (unit.system === "unsure" ? ", inside and outside unit" : "");
       var head, sub, teaser;
@@ -227,8 +276,10 @@
         head = "Your price ranges"; sub = sz + ".";
         teaser = (TOUCH ? "Tap" : "Click") + " <strong>Customize</strong> to see our recommendations.";
       }
+      var bt = budgetTier(unit), bto = bt && tierObj(bt);
       return '<div class="pt-screen pt-screen--wide"><h2 class="pt-h">' + head + "</h2>" +
         '<p class="pt-sub">' + sub + "</p>" +
+        (bto ? '<p class="pt-fit-line">For your budget, we\'d look at <strong>' + esc(bto.name) + "</strong>. You can pick any of the three.</p>" : "") +
         (teaser ? '<p class="pt-teaser">' + teaser + "</p>" : "") +
         (PRICE_ON_ESTIMATE ? '<p class="pt-help">Photos show examples. We confirm the exact brand and model before you decide.</p>' : "") +
         '<div class="pt-tiers">' + S.tiers.map(tierCard).join("") + "</div>" + brandStrip() +
@@ -345,7 +396,17 @@
         });
         if (!sysObj(unit).priced || !tons(unit)) go("special");
         else if (questions.length) openPrecise();
-        else go(UPGRADES_FIRST ? "addons" : "prices");
+        else go(afterSystem());
+      });
+    },
+    budget: function () {
+      bindBack();
+      bindTiles("budget", "pt-next", function (v) { unit.budget = v; });
+      $("pt-next").addEventListener("click", function () {
+        if ($("pt-stage").classList.contains("is-out")) return;
+        var x = budgetBand(unit);
+        ga("price_tool_budget", { band: unit.budget, tier: x ? x.tier : "none" });
+        go(afterBudget());
       });
     },
     prices: function () {
@@ -372,7 +433,7 @@
         if (stage.classList.contains("is-out")) return;
         if (clearAnswer) delete unit.precise[question.id];
         if (st.preciseStep === questions.length - 1) {
-          if (st.history[st.history.length - 1] === "system") go(UPGRADES_FIRST ? "addons" : "prices");
+          if (st.history[st.history.length - 1] === "system") go(afterSystem());
           else back();
           return;
         }
@@ -465,7 +526,7 @@
   function brandStrip() {
     return '<div class="pt-brands"><div class="pt-brand-photos" id="pt-brand-photos">' +
       BRANDS.map(function (b, i) { return '<img src="/sc-price/assets/price/brands/' + b + '.jpg" alt="A ' + b.charAt(0).toUpperCase() + b.slice(1) + ' unit from one of our team\'s jobs" class="b-' + b + (i === 0 ? " on" : "") + '">'; }).join("") +
-      '</div><p class="pt-brands-text"><strong>We install all brands</strong>Including Trane, Carrier, Goodman, Rheem and Lennox. Today’s major brands have more in common than they used to, and most give 10+ years on parts. Tell us if you have a favorite.</p></div>';
+      '</div><p class="pt-brands-text"><strong>We install Carrier, Goodman, Rheem and Lennox</strong>Today’s major brands have more in common than they used to, and most give 10+ years on parts. Tell us if you have a favorite.</p></div>';
   }
   function startBrandFade() {
     clearInterval(startBrandFade.t);
@@ -506,7 +567,9 @@
     if (FLOW === "before") r = add(r, addonRange(unit));
     var price = r ? rangeText(r) : (UI ? missing("$ — to $ —") : "Price at your free estimate");
     var label = FLOW === "after" ? "Customize " : "Pick ";
-    return '<article class="pt-tier' + (t.pick ? " is-pick" : "") + (t.id === unit.tier ? " is-chosen" : "") + '">' + (t.pick ? '<span class="pt-tag">Our team\'s pick</span>' : "") +
+    var fit = budgetTier(unit) === t.id;
+    return '<article class="pt-tier' + (t.pick ? " is-pick" : "") + (fit ? " is-fit" : "") + (t.id === unit.tier ? " is-chosen" : "") + '">' + (t.pick ? '<span class="pt-tag">Our team\'s pick</span>' : "") +
+      (fit ? '<span class="pt-tag pt-tag--fit">Fits your budget</span>' : "") +
       (PRICE_ON_ESTIMATE ? productPhotos(t.id) : "") +
       "<h3>" + esc(t.name) + '</h3><p class="pt-speed">' + esc(t.speed) + '</p><p class="pt-hook">' + esc(t.hook) + '</p><p class="pt-body">' + esc(t.body) + "</p>" +
       (PRICE_ON_ESTIMATE ? "" : '<p class="pt-price">' + price + "</p>" + monthlyLine(r)) +
@@ -533,6 +596,8 @@
     parts.push("AC " + (index + 1) + ": " + (z ? z.label : "AC size picked by customer") + ", " + s.label + (tons(ac) ? ", " + tons(ac) + " tons" : ""));
     if (!t) return parts[0];
     var total = unitTotal(ac);
+    var bb = budgetBand(ac);
+    if (ac.budget) parts.push("Budget: " + (bb ? bb.label : ac.budget === "none" ? "not sure yet" : ac.budget));
     parts.push("Tier: " + t.name + (total ? " (" + rangeText(total) + ")" : ""));
     var ad = S.addons.filter(function (a) { return ac.addons[a.id]; }).map(function (a) { return a.name; });
     if (ad.length) parts.push("Add-ons: " + ad.join(", "));

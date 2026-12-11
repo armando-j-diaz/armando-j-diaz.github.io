@@ -1,6 +1,6 @@
 {
  "_read_me": "THE ONE PLACE for Sunny Coast prices, fees and offers on the website (rule from 2026-11-08). Change a number here, rebuild, and every page that shows it updates. null = not set yet (the page shows a dash). Prices are [low, high] in dollars. Listings (Google, Yelp, etc.) never get any of these.",
- "updated": "2026-11-17",
+ "updated": "2026-12-11",
  "flow": "last",
  "_flow_note": "Javier call 2026-11-17: pick a system first (no prices on the cards), then upgrades, then the \"Before you see your price\" notice, then the price on the estimate.",
  "visits": {
@@ -28,7 +28,7 @@
   "available": true,
   "apr_percent": null,
   "months": null,
-  "_note": "Javier: give the APR and term the lender offers most people. Monthly = based on the low end of the range."
+  "_note": "Lender: Synchrony (Armando 2026-12-11). For now the site only says financing is available. Fill apr_percent + months (the offer most people get) to show monthly payments, which also turns on monthly ranges in the budget question."
  },
  "sizes": [
   {
@@ -210,7 +210,7 @@
  ],
  "_tiers_note": "pick = the 'Our team's pick' tag (Javier's call). seer2 = text like '15.2'. parts_years = manufacturer parts warranty with registration.",
  "warranty_lines": [
-  "1-Year Labor Warranty",
+  "2-Year Full Labor Warranty",
   "System Workmanship Warranty for as long as you own your home",
   "We register it with the manufacturer, so you get the full parts warranty"
  ],
@@ -286,10 +286,6 @@
    "confirm": false
   },
   {
-   "text": "New pad or stand, with hurricane straps where needed",
-   "confirm": false
-  },
-  {
    "text": "Start-up test and full system check",
    "confirm": false
   },
@@ -299,5 +295,6 @@
   }
  ],
  "_included_note": "confirm: true = Javier still needs to OK this line. The preview banner lists them.",
- "_addons_note": "recommended: true = shown first as a big 'what we'd add' card with its problem + fix text. Nothing is ever pre-checked."
+ "_addons_note": "recommended: true = shown first as a big 'what we'd add' card with its problem + fix text. Nothing is ever pre-checked.",
+ "_budget_note": "Budget question (Armando 2026-12-11): 5 ranges built automatically from the tier prices for each home (2 fit Standard, 2 fit Comfort, 1 fits Premium). Nothing to fill in here."
 }

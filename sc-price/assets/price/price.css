@@ -229,3 +229,9 @@ body.pt-has-bar{padding-bottom:4.5rem}
 .pt-or{display:flex;align-items:center;gap:.75rem;margin:1.25rem 0 .5rem;color:var(--color-text-muted);font-weight:700;font-size:var(--text-sm)}
 .pt-or::before,.pt-or::after{content:"";flex:1;height:1px;background:#d5e0ea}
 .pt-h3{font-family:var(--font-display);color:var(--navy);font-size:var(--text-lg);margin:0 0 .25rem}
+
+/* 2026-12-11 budget question */
+.pt-tag--fit{left:auto;right:1rem;background:#1e7a3c}
+.pt-tier.is-fit{border-color:#1e7a3c}
+.pt-tier.is-fit.is-chosen{border-color:var(--color-action)}
+.pt-fit-line{margin:.2rem 0 .9rem;color:var(--navy)}
