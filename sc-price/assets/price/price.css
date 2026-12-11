@@ -266,3 +266,4 @@ body.pt-has-bar{padding-bottom:4.5rem}
 .pt-pair-bad figcaption{background:#fdecea;color:#b3261e}
 .pt-pair-good figcaption{background:#e7f6ec;color:#1e7a3c}
 @media (min-width:700px){.pt-insight-pair{max-width:34rem}}
+@media (max-width:699px){.pt-insight-pair img{max-height:8.5rem;object-fit:cover;object-position:50% 60%}}
