@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Website visits | 911 Cooling</title>
+<title>Stats | 911 Cooling</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -19,6 +19,16 @@
   .tag{display:inline-block;background:var(--tint);border:1px solid var(--line);border-radius:2px;padding:1px 8px;margin:6px 6px 0 0;font-size:14.5px;color:var(--ink)} .tag.hot{background:#e9f7ee;border-color:#b9e0c6;color:#14632f;font-weight:600}
   .v{border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:8px;padding:12px 14px;margin-top:14px} .v h3{font:700 18px/1.25 var(--head);color:var(--navy);margin:0} .v ol{list-style:none;margin:10px 0 0;padding:0} .v li{display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line)} .v time{flex:none;width:76px;color:var(--muted);font-size:15px} .v li.k-call span,.v li.k-form span,.v li.k-video span,.v li.k-fact span{font-weight:700;color:var(--navy)} .v li.k-saw span{color:var(--muted)}
   .back{background:none;border:0;padding:14px 0;font:700 16px var(--head);color:var(--navy);text-decoration:underline;cursor:pointer} button:focus-visible,a:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+
+.sections,.dateline{display:flex;align-items:center;gap:26px}
+.sections{border-bottom:1px solid var(--line);margin:9px 0 17px}
+.sections button{cursor:pointer;color:var(--muted);border:0;background:white;padding:11px 2px;font:700 19px var(--head);border-bottom:3px solid transparent}
+.sections [aria-pressed=true]{color:var(--navy);border-color:var(--red)}
+.dateline{justify-content:space-between;color:var(--muted)}
+.dateline button{padding:4px 0}
+.methodology,.stale{padding:12px;margin:18px 0 10px;background:var(--tint)}
+.stale{background:#fff7e0;color:#654913;font-size:16px}
+@media(max-width:540px){.chips{gap:5px}.chips button{padding:8px;font-size:15px}.wrap{padding:0 14px 38px}}
 </style>
 </head>
 <body><main class="wrap" id="app"><p class="mute" style="padding-top:24px">Loading…</p></main>
@@ -26,7 +36,7 @@
 'use strict';
 var app = document.getElementById('app'), S = { who: 'cust', days: 30, d: null, key: '' };
 var PAGES = { form: 'Intake form', status: 'Status page', job: 'Service report', home: '911 home page', about: 'About us', installations: 'Our installations', extras: 'Extras page', extrasd: 'Extras page (25% off)', 'extras/thanks': 'Extras thank you', reschedule: 'Reschedule page', upgrade: 'Upgrade page' };
-var SRC = { t1: 'Form text', t2: 'Thank-you text', t3: '7 AM text', rt: 'Report text', re: 'Report email', qr: 'QR code', sent: 'After sending the form', inside: 'From another page of ours', '': 'Opened the link directly' };
+var SRC = { t1: 'Form text', t2: 'Thank-you text', t3: '7 AM text', rt: 'Report text', re: 'Report email', qr: 'QR code', u1: 'Upgrade text 1', u2: 'Upgrade text 2', u3: 'Upgrade text 3', u4: 'Upgrade text, many homes', sent: 'After sending the form', inside: 'From another page of ours', '': 'Opened the link directly' };
 function h(tag, a, kids) { var el = document.createElement(tag); for (var k in (a || {})) { if (a[k] == null) continue; if (k === 'class') el.className = a[k]; else if (k === 'text') el.textContent = a[k]; else if (k === 'on') el.addEventListener('click', a[k]); else el.setAttribute(k, a[k]); } (kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return el; }
 function pg(p) { return PAGES[p] || '/' + p; }
 function sr(s) { return SRC[s] || (s.indexOf('site:') === 0 ? s.slice(5) : s.indexOf('utm:') === 0 ? s.slice(4) : s); }
@@ -38,14 +48,56 @@ function pin(msg) { // only on armandojdiaz.com: the team PIN, once per phone
   var i = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Team PIN', style: 'font:700 22px var(--head);padding:12px 14px;width:170px;border:1.5px solid var(--line);border-radius:2px' }), go = h('button', { type: 'submit', style: 'font:700 18px var(--head);padding:14px 22px;border:0;border-radius:2px;background:var(--navy);color:#fff;margin-left:8px;cursor:pointer', text: 'Open' });
   var f = h('form', { style: 'margin-top:16px' }, [i, go]);
   f.addEventListener('submit', function (e) { e.preventDefault(); go.disabled = true; fetch(BASE + '/api/stats-login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: i.value }) }).then(function (r) { return r.json(); }).then(function (d) { if (!d.ok) return pin(d.error === 'locked' ? 'Too many tries. Wait an hour.' : 'That PIN is not right.'); KEY = d.key; try { localStorage.setItem('jpStats', KEY); } catch (e) {} load(); }).catch(function () { pin('No connection. Try again.'); }); });
-  app.replaceChildren(h('h1', { text: 'Website visits' }), h('p', { class: 'mute', text: 'Type the team PIN. It stays signed in on this device.' }), f, h('p', { role: 'alert', style: 'color:var(--red);margin-top:10px', text: msg || '' })); i.focus();
+  app.replaceChildren(h('h1', { text: 'Stats' }), h('p', { class: 'mute', text: 'Type the team PIN. It stays signed in on this device.' }), f, h('p', { role: 'alert', style: 'color:var(--red);margin-top:10px', text: msg || '' })); i.focus();
 }
 function get(u) { return fetch(BASE + u, BASE ? { headers: { authorization: 'Bearer ' + KEY } } : { credentials: 'same-origin' }).then(function (r) { if (r.status === 401) { if (BASE) pin(); else location.href = '/t?to=stats'; throw new Error('auth'); } if (!r.ok) throw new Error('x'); return r.json(); }); }
-function oops() { app.replaceChildren(h('p', { style: 'padding-top:24px', text: 'This did not load. Try again in a minute.' }), h('button', { class: 'back', type: 'button', text: 'Try again', on: load })); }
+var salesHost='https://jet-call-desk.jetac.workers.dev', panel=location.hash==='#websites'||!BASE?'websites':'sales', segment='All', epoch=0;
+function navigation(){
+  return [h('h1',{text:'Stats'}),h('nav',{'aria-label':'Stats sections',class:'sections'},[['sales','Sales'],['websites','Websites']].map(function(t){
+    return h('button',{type:'button','aria-pressed':String(t[0]===panel),text:t[1],on:function(){
+      if(!BASE&&t[0]==='sales'){location.href='https://armandojdiaz.com/website-visits.html#sales';return}
+      panel=t[0];history.replaceState(null,'','#'+panel);load();
+    }});
+  }))];
+}
+function view(kids){app.replaceChildren.apply(app,navigation().concat(kids))}
+function oops(){view([h('p',{text:'Could not update these counts.'}),h('button',{class:'back',type:'button',text:'Try again',on:load})])}
+function load(){
+  var id=++epoch;
+  view([h('p',{class:'mute',text:'Loading…'})]);
+  var data=panel==='sales'?fetch(salesHost+'/sales',{headers:{authorization:'Bearer '+KEY},cache:'no-store'}).then(function(r){
+    if(r.status===401){if(id===epoch)pin();throw Error('auth')}
+    if(!r.ok)throw Error('offline');return r.json();
+  }):get('/api/stats?who='+S.who+'&days='+S.days);
+  data.then(function(d){if(id!==epoch)return;if(panel==='sales'){drawSales(d)}else{S.d=d;draw()}}).catch(function(e){if(id===epoch&&e.message!=='auth')oops()})
+}
+function drawSales(d){
+ var w=d.sets[S.days],n=w.groups[segment];
+ function metric(label,v,desc){return h('tr',{},[h('td',{},[label,h('div',{class:'mute',text:desc})]),h('td',{class:'n',text:v==null?'—':v.toLocaleString('en-US')})])}
+ function day(t){return when(t+'T12:00:00Z',{month:'short',day:'numeric'})}
+ var kids=[h('div',{class:'dateline'},[h('span',{text:day(w.start)+' – '+day(w.end)+' · Miami'}),h('button',{class:'back',type:'button',on:load,text:'Refresh'})]),
+ chips([[7,'7 days'],[30,'30 days'],[90,'90 days']],S.days,function(v){S.days=v}),
+ chips([['All','All'],['Repair','Repairs'],['LSC','LSC'],['PSC','PSC'],['Extra','Extras']],segment,function(v){segment=v}),
+ h('h2',{text:'Needs attention'}),h('table',{},[
+ metric('No quote found',n.unquoted,'Open opportunities to check before calling.'),
+ metric('Check booking',n.booking,'Approvals with a booking check still open.')]),
+ h('h2',{text:'Customers and sales'}),h('p',{class:'mute',text:'One count per customer in each row. Jobs opened during this period, with results recorded through the last update.'}),
+ h('table',{},[
+ metric('Dispatch customers',n.customers,'Excludes recalls, canceled jobs and unaccepted offers.'),
+ metric('New to us',n.new,'First eligible request in our records since January 2025.'),
+ metric('Sales opportunities',n.leads,'Upgrade requests, sales signals, quotes or recommendations to check.'),
+ metric('Conversations logged',n.contact,'Only outcomes saved in Call Desk. Voicemail and missed calls are excluded.'),
+ metric('Quotes sent or answered',n.sent,'Delivery recorded or a customer response in Housecall Pro.'),
+ metric('Sales approved',n.won,'Approval or sale recorded in Dispatch, Call Desk, the sales tracker or by the customer in Housecall Pro. Does not confirm payment.'),
+ metric('Additional profit per customer',null,'Waiting for matched collections and direct costs, including return trips.')]),
+ h('p',{class:'mute methodology',text:'A customer with several jobs appears under their first eligible job type in the period. The rows can overlap. Older sales may lack call or quote records. HCP includes likely matches by address and phone or name.'}),
+ h('p',{class:'mute',text:'Last update '+when(d.at*1000)+' Miami time.'})];
+ if(d.issues.length||Date.now()-d.at*1000>1800000)kids.unshift(h('p',{class:'stale',role:'status',text:d.issues.length?'Last saved counts. Check '+d.issues.join(', ')+'.':'Showing saved counts. Last sync '+when(d.at*1000)+' Miami time.'}));
+ view(kids);
+}
 function chips(list, cur, set) { return h('div', { class: 'chips' }, list.map(function (x) { return h('button', { type: 'button', 'aria-pressed': String(x[0] === cur), text: x[1], on: function () { set(x[0]); load(); } }); })); }
-function load() { get('/api/stats?who=' + S.who + '&days=' + S.days).then(function (d) { S.d = d; draw(); }).catch(function (e) { if (e.message !== 'auth') oops(); }); }
 function draw() {
-  var d = S.d, top = d.steps.length ? Math.max(1, d.steps[0].n) : 1, kids = [ h('h1', { text: 'Website visits' }), h('p', { class: 'mute', text: 'What people do on our pages. Phones signed in to the tech app are not counted. On any other phone or computer of ours, open 911coolingservices.com/?team=1 once.' }),
+  var d = S.d, top = d.steps.length ? Math.max(1, d.steps[0].n) : 1, kids = [ h('p', { class: 'mute', text: 'What people do on our pages. Phones signed in to the tech app are not counted. On any other phone or computer of ours, open 911coolingservices.com/?team=1 once.' }),
     chips([['cust', 'Customers'], ['web', 'Website visitors'], ['test', 'Test jobs']], S.who, function (v) { S.who = v; }), chips([[7, '7 days'], [30, '30 days'], [90, '90 days']], S.days, function (v) { S.days = v; }) ];
   if (d.steps.length) kids.push(h('h2', { text: 'Step by step' }), h('p', { class: 'mute', text: 'How many customers got to each step.' }), h('table', {}, d.steps.map(function (s, i) {
     return h('tr', {}, [ h('td', {}, [ s.name, h('div', { class: 'bar' }, [ h('i', { style: 'width:' + Math.min(100, Math.round(s.n / top * 100)) + '%' }) ]) ]), h('td', { class: 'n' }, [ String(s.n), i ? h('small', { text: '  ' + Math.round(s.n / top * 100) + '%' }) : null ]) ]); })));
@@ -54,17 +106,19 @@ function draw() {
   if (d.taps.length) kids.push(h('h2', { text: 'What they tap' }), tbl(['', 'People'], d.taps.map(function (x) { return [x.k, x.people]; })));
   kids.push(h('h2', { text: 'Each person' }), h('p', { class: 'mute', text: d.people.length ? 'Tap one to see everything they did.' : 'Nobody yet.' }));
   d.people.forEach(function (p) { kids.push(h('button', { class: 'p', type: 'button', on: function () { open(p.key); } }, [ h('span', { class: 'w', text: when(p.last) }), h('b', { text: p.name }), h('span', { class: 'd', text: [p.sub, p.visits + (p.visits === 1 ? ' visit' : ' visits'), dur(p.secs)].filter(Boolean).join(' · ') }), h('span', {}, p.did.map(function (x) { return h('span', { class: 'tag' + (x[1] ? ' hot' : ''), text: x[0] }); })) ])); });
-  app.replaceChildren.apply(app, kids);
+  view(kids);
 }
 function tbl(head, rows) { return h('table', {}, [ h('tr', {}, head.map(function (x, i) { return h('th', { class: i ? 'n' : null, text: x }); })) ].concat(rows.map(function (r) { return h('tr', {}, r.map(function (x, i) { return h('td', { class: i ? 'n' : null, text: String(x) }); })); }))); }
 var SAY = { tap: 'Tapped “{}”', call: 'Tapped to call {}', saw: 'Looked at “{}”', video: 'Video: {}', form: 'Intake form: {}', fact: '{}' };
 function open(key) {
+  var requestId=++epoch;
   get('/api/stats/one?key=' + encodeURIComponent(key)).then(function (d) {
+    if(requestId!==epoch)return;
     var kids = [ h('button', { class: 'back', type: 'button', text: '‹ Back', on: function () { draw(); window.scrollTo(0, S.y || 0); } }), h('h1', { style: 'margin-top:0', text: d.name }), h('p', { class: 'mute' }, [ d.sub, d.job ? h('a', { href: BASE + '/s/' + d.job, style: 'margin-left:10px', text: 'Their status page' }) : null ]) ];
     d.visits.forEach(function (v) { var t0 = new Date(v.at).getTime(), clock = { hour: 'numeric', minute: '2-digit', second: '2-digit' };
       kids.push(h('div', { class: 'v' }, [ h('h3', { text: v.fact ? 'Saved in our system' : pg(v.page) + ' · ' + when(v.at) }), h('p', { class: 'mute', text: v.fact ? '' : [sr(v.src), v.dev, v.lang === 'es' ? 'Spanish' : '', dur(v.secs), 'scrolled ' + v.depth + '%'].filter(Boolean).join(' · ') }),
         h('ol', {}, v.ev.map(function (e) { return h('li', { class: 'k-' + e[1] }, [ h('time', { text: v.fact ? when(e[0], { month: 'short', day: 'numeric' }) : when(t0 + e[0] * 1000, clock).replace(/ [AP]M/, '') }), h('span', { text: (SAY[e[1]] || '{}').replace('{}', e[2]) }) ]); })) ])); });
-    S.y = window.scrollY; app.replaceChildren.apply(app, kids); window.scrollTo(0, 0);
+    S.y = window.scrollY; view(kids); window.scrollTo(0, 0);
   }).catch(function (e) { if (e.message !== 'auth') oops(); });
 }
 if (BASE && !KEY) pin(); else load();
