@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>911 Cooling Appointments</title>
 <!-- 911 Cooling Appointments (Dec 28, 2026). Replaces the old Appointment Notifier (Make 5380494, which texted through Dispatch; that version is in HVAC/HVAC/_to_delete/).
-     Only the sign-in lives here, because this file is public. After the team PIN it opens the VA page (Job-Page/worker/src/va.html) with just two tabs:
-     Confirm times (texts from our Housecall Pro number) and Confirmations (who confirmed, one day at a time). -->
+     Only the sign-in lives here, because this file is public. After the team PIN it opens the VA page (Job-Page/worker/src/va.html) with one tab only:
+     Confirm times (texts from our Housecall Pro number). It is mom's: she makes the schedule. Confirmations is only on the VA board (Armando, Dec 28). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@
     fetch(SITE + '/va-page', { headers: { authorization: 'Bearer ' + key } }).then(function (r) {
       if (r.status === 401) { keep(''); return ask(''); }
       if (!r.ok) throw r.status;
-      return r.text().then(function (page) { window.PIPE_KEY = key; window.VA_TABS = ['confirm', 'confirmed']; window.VA_TITLE = '911 Cooling Appointments'; document.open(); document.write(page); document.close(); });
+      return r.text().then(function (page) { window.PIPE_KEY = key; window.VA_TABS = ['confirm']; window.VA_TITLE = '911 Cooling Appointments'; document.open(); document.write(page); document.close(); });
     }).catch(function () { $('wait').hidden = false; $('in').hidden = true; $('wait').textContent = 'Could not load the page. Check your signal and try again.'; });
   }
   $('f').addEventListener('submit', function (e) {
