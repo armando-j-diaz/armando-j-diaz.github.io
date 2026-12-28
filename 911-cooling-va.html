@@ -13,12 +13,13 @@
   main{max-width:420px;margin:12vh auto 0;padding:0 18px;box-sizing:border-box} form{background:#fff;border:1px solid #d3ddec;border-radius:2px;padding:24px 22px}
   h1{font:800 27px/1.15 Barlow,system-ui,sans-serif;color:#0a2552;margin:0 0 6px} p{margin:0 0 16px;color:#48566f} label{display:block;font:700 15px Barlow,system-ui,sans-serif;color:#0a2552;margin:0 0 5px}
   input,button{font:700 20px Barlow,system-ui,sans-serif;width:100%;box-sizing:border-box;min-height:52px;border-radius:2px} input{border:1.5px solid #d3ddec;padding:8px 12px;margin:0 0 12px} button{border:0;background:#0a2552;color:#fff;cursor:pointer} button:disabled{opacity:.6}
+  .logo{display:block;width:150px;height:auto;margin:0 0 14px}
   :focus-visible{outline:3px solid #f0a500;outline-offset:2px} #msg{color:#a50f14;font-weight:600;margin:12px 0 0} #msg:empty{display:none} #wait{text-align:center;margin-top:20vh} [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <p id="wait">Loading…</p>
-<main id="in" hidden><form id="f"><h1>911 Cooling VA Board</h1><p>Type the team PIN. You only do this once on this phone or computer.</p><label for="pin">Team PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required><button id="go">Open</button><p id="msg" role="alert"></p></form></main>
+<main id="in" hidden><form id="f"><img class="logo" src="https://job-page.jetac.workers.dev/logo-911-400.webp" alt="911 Cooling Services" width="400" height="268"><h1>911 Cooling VA Board</h1><p>Type the team PIN. You only do this once on this phone or computer.</p><label for="pin">Team PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required><button id="go">Open</button><p id="msg" role="alert"></p></form></main>
 <script>
 (function () { // in a function on purpose: the page that comes in after the PIN uses the same window
   var SITE = 'https://job-page.jetac.workers.dev', $ = function (i) { return document.getElementById(i); }, key = '';
